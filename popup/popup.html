@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Notepad</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <select id="notepad-select"></select>
+      <button id="add-notepad-btn" title="Add new notepad">+</button>
+      <button id="delete-notepad-btn" title="Delete current notepad">-</button>
+    </div>
+
+    <div class="editing-toolbar">
+      <!-- UPDATED: The "Size" option is now removed -->
+      <select id="font-size-select" title="Font Size">
+        <option value="p">Normal</option>
+        <option value="h3">Medium</option>
+        <option value="h2">Large</option>
+      </select>
+      <button id="bold-btn" title="Bold"><b>B</b></button>
+      <button id="italic-btn" title="Italic"><i>I</i></button>
+      <button id="underline-btn" title="Underline"><u>U</u></button>
+      <button id="list-btn" title="Bullet List">&bull;</button>
+    </div>
+    
+    <div id="notes-container" contenteditable="true"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

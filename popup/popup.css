@@ -16,7 +16,7 @@ body { font-family: Arial, sans-serif; width: 450px; height: 400px; margin: 0; d
 
 /* --- 3. SIDEBAR STYLES (Unchanged) --- */
 #sidebar { width: 150px; background-color: var(--notepad-bg); border-right: 1px solid var(--notepad-border); display: flex; flex-direction: column; flex-shrink: 0; transition: all 0.2s ease-in-out; }
-.sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 8px; background-color: var(--notepad-header-bg); border-bottom: 1px solid var(--notepad-border); }
+.sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 10.5px; background-color: var(--notepad-header-bg); border-bottom: 1px solid var(--notepad-border); }
 #sidebar-title { font-weight: bold; }
 #toggle-sidebar-btn { border: none; background: var(--notepad-hover); color: var(--notepad-text); border-radius: 4px; cursor: pointer; transition: transform 0.2s ease-in-out; }
 #notepad-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex-grow: 1; }

@@ -1,87 +1,97 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // --- Element Selections (no changes) ---
+  // --- Element Selections (Unchanged) ---
+  const mainLayout = document.querySelector('.main-layout');
   const sidebar = document.getElementById('sidebar');
   const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
   const notepadList = document.getElementById('notepad-list');
+  const contentArea = document.getElementById('content-area');
   const currentNotepadTitle = document.getElementById('current-notepad-title');
   const addBtn = document.getElementById('add-notepad-btn');
   const deleteBtn = document.getElementById('delete-notepad-btn');
   const notesContainer = document.getElementById('notes-container');
-  const boldBtn = document.getElementById('bold-btn');
-  const italicBtn = document.getElementById('italic-btn');
-  const underlineBtn = document.getElementById('underline-btn');
-  const listBtn = document.getElementById('list-btn');
-  const fontSizeSelect = document.getElementById('font-size-select');
+  const colorPickerTrigger = document.getElementById('color-picker-trigger');
+  const colorPalette = document.getElementById('color-palette');
+  const colorSwatches = document.querySelectorAll('.color-swatch');
 
   let currentNotepads = {};
   let activeNotepad = '';
 
-  // --- REWRITTEN loadNotepads function ---
+  // --- NEW: A map of color names to their CSS variable values ---
+  const colorMap = {
+    white: { bg: '#ffffff', text: '#212529' },
+    lightred: { bg: '#ffebee', text: '#424242' },
+    pink: { bg: '#fce4ec', text: '#424242' },
+    yellow: { bg: '#fffde7', text: '#424242' },
+    lightblue: { bg: '#e3f2fd', text: '#424242' },
+    lightgreen: { bg: '#e8f5e9', text: '#424242' },
+    cream: { bg: '#fdfbeA', text: '#424242' },
+    gray: { bg: '#eceff1', text: '#263238' }
+  };
+
+  // --- Core Notepad Functions (Updated for New Rendering) ---
   async function loadNotepads() {
     const result = await chrome.storage.local.get(['notepads', 'activeNotepad']);
-    currentNotepads = result.notepads || { 'Default': '' };
+    let rawNotepads = result.notepads || { 'Default': { content: '', color: 'white' } };
+
+    // Data Migration
+    currentNotepads = {};
+    Object.keys(rawNotepads).forEach(name => {
+      if (typeof rawNotepads[name] === 'string') {
+        currentNotepads[name] = { content: rawNotepads[name], color: 'white' };
+      } else {
+        currentNotepads[name] = rawNotepads[name];
+      }
+    });
+
     activeNotepad = result.activeNotepad || 'Default';
-    if (!currentNotepads.hasOwnProperty(activeNotepad)) {
+    if (!currentNotepads[activeNotepad]) {
       activeNotepad = Object.keys(currentNotepads)[0];
     }
-
+    
+    // Update Sidebar List with Individual Colors
     notepadList.innerHTML = '';
     Object.keys(currentNotepads).forEach(name => {
+      const notepadData = currentNotepads[name];
       const listItem = document.createElement('li');
       listItem.textContent = name;
-      listItem.dataset.notepadName = name;
       
-      if (name === activeNotepad) {
-        listItem.classList.add('active');
-      }
+      // Set the background and text color for each item individually
+      const colors = colorMap[notepadData.color] || colorMap.white;
+      listItem.style.backgroundColor = colors.bg;
+      listItem.style.color = colors.text;
 
-      // --- THIS IS THE FIX ---
+      if (name === activeNotepad) { listItem.classList.add('active'); }
+      
       listItem.addEventListener('click', async () => {
-        // If the clicked notepad is already the active one, do nothing.
-        if (activeNotepad === name) {
-          return;
-        }
-
-        // 1. Set the new active notepad name.
+        if (activeNotepad === name) return;
         activeNotepad = name;
-
-        // 2. Save this change of active notepad to storage.
-        //    We are NOT calling the generic saveNotepads() function here.
-        await chrome.storage.local.set({ activeNotepad: activeNotepad });
-        
-        // 3. Reload the entire UI to correctly display the new notepad's content.
+        await chrome.storage.local.set({ activeNotepad });
         await loadNotepads();
       });
-      
       notepadList.appendChild(listItem);
     });
 
+    // Apply the active notepad's color to the whole layout
+    const activeNotepadData = currentNotepads[activeNotepad];
+    mainLayout.className = "main-layout color-" + (activeNotepadData.color || 'white');
     currentNotepadTitle.textContent = activeNotepad;
-    notesContainer.innerHTML = currentNotepads[activeNotepad] || '';
+    notesContainer.innerHTML = activeNotepadData.content || '';
     updateToolbarState();
   }
 
-  async function saveNotepads() {
-    // This function is now ONLY for saving content when the user types.
-    currentNotepads[activeNotepad] = notesContainer.innerHTML;
-    await chrome.storage.local.set({
-      notepads: currentNotepads,
-    });
+  async function saveActiveNotepadContent() {
+    if (!activeNotepad || !currentNotepads[activeNotepad]) return;
+    currentNotepads[activeNotepad].content = notesContainer.innerHTML;
+    await chrome.storage.local.set({ notepads: currentNotepads });
   }
 
   // --- Event Listeners ---
-  
-  toggleSidebarBtn.addEventListener('click', () => {
-    sidebar.classList.toggle('minimized');
-  });
-
   addBtn.addEventListener('click', async () => {
     const newName = prompt('Enter a name for the new notepad:');
-    if (newName && !currentNotepads.hasOwnProperty(newName)) {
-      currentNotepads[newName] = '';
+    if (newName && !currentNotepads[newName]) {
+      currentNotepads[newName] = { content: '', color: 'white' };
       activeNotepad = newName;
-      // Correctly saves the new empty state and new active name
-      await chrome.storage.local.set({ notepads: currentNotepads, activeNotepad: activeNotepad });
+      await chrome.storage.local.set({ notepads: currentNotepads, activeNotepad });
       await loadNotepads();
     } else if (newName) {
       alert('A notepad with that name already exists.');
@@ -89,29 +99,50 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   deleteBtn.addEventListener('click', async () => {
-    if (Object.keys(currentNotepads).length <= 1) { alert('You cannot delete the last notepad.'); return; }
-    if (confirm(`Are you sure you want to delete the "${activeNotepad}" notepad?`)) {
+    if (Object.keys(currentNotepads).length <= 1) { return; }
+    if (confirm(`Are you sure you want to delete "${activeNotepad}"?`)) {
       delete currentNotepads[activeNotepad];
       activeNotepad = Object.keys(currentNotepads)[0];
-      // Save the state after deletion
-      await chrome.storage.local.set({ notepads: currentNotepads, activeNotepad: activeNotepad });
+      await chrome.storage.local.set({ notepads: currentNotepads, activeNotepad });
       await loadNotepads();
     }
   });
 
-  notesContainer.addEventListener('input', saveNotepads);
+  notesContainer.addEventListener('input', saveActiveNotepadContent);
+  toggleSidebarBtn.addEventListener('click', () => sidebar.classList.toggle('minimized'));
 
-  // --- Formatting and Toolbar Logic (no changes here) ---
-  function updateToolbarState() { /* ... same as before ... */ }
-  function formatText(command, value = null) { /* ... same as before ... */ }
-  // (All the listeners for bold, italic, etc. are the same)
+  colorPickerTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    colorPalette.classList.toggle('hidden');
+  });
+
+  colorSwatches.forEach(swatch => {
+    swatch.addEventListener('click', async () => {
+      const newColor = swatch.dataset.color;
+      currentNotepads[activeNotepad].color = newColor;
+      await chrome.storage.local.set({ notepads: currentNotepads });
+      colorPalette.classList.add('hidden');
+      await loadNotepads();
+    });
+  });
+
+  document.addEventListener('click', () => {
+    if (!colorPalette.classList.contains('hidden')) {
+      colorPalette.classList.add('hidden');
+    }
+  });
+
+  // --- Formatting Logic (Unchanged) ---
+  const boldBtn = document.getElementById('bold-btn');
+  const italicBtn = document.getElementById('italic-btn');
+  const underlineBtn = document.getElementById('underline-btn');
+  const strikethroughBtn = document.getElementById('strikethrough-btn');
+  const listBtn = document.getElementById('list-btn');
+  const fontSizeSelect = document.getElementById('font-size-select');
   function updateToolbarState() {
     const blockType = document.queryCommandValue('formatBlock');
-    if (fontSizeSelect.querySelector(`option[value="${blockType}"]`)) {
-      fontSizeSelect.value = blockType;
-    } else {
-      fontSizeSelect.value = "p";
-    }
+    if (fontSizeSelect.querySelector(`option[value="${blockType}"]`)) { fontSizeSelect.value = blockType; } 
+    else { fontSizeSelect.value = "p"; }
   }
   function formatText(command, value = null) {
     notesContainer.focus();
@@ -121,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
   boldBtn.addEventListener('click', () => formatText('bold'));
   italicBtn.addEventListener('click', () => formatText('italic'));
   underlineBtn.addEventListener('click', () => formatText('underline'));
+  strikethroughBtn.addEventListener('click', () => formatText('strikethrough'));
   listBtn.addEventListener('click', () => formatText('insertUnorderedList'));
   fontSizeSelect.addEventListener('change', () => {
     const size = fontSizeSelect.value;
@@ -129,6 +161,11 @@ document.addEventListener('DOMContentLoaded', () => {
   notesContainer.addEventListener('keyup', updateToolbarState);
   notesContainer.addEventListener('click', updateToolbarState);
 
+
   // --- Initial Load ---
-  loadNotepads();
+  async function initialize() {
+    await loadNotepads();
+  }
+
+  initialize();
 });

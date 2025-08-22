@@ -1,130 +1,63 @@
-body {
-  font-family: Arial, sans-serif;
-  width: 450px; /* Increased width to accommodate the sidebar */
-  height: 400px;
-  margin: 0;
-  display: flex;
+/* --- 1. PER-NOTEPAD COLOR THEMES (Unchanged) --- */
+.main-layout { --notepad-bg: #ffffff; --notepad-text: #212529; --notepad-header-bg: #f5f5f5; --notepad-toolbar-bg: #f5f5f5; --notepad-border: #ccc; --notepad-hover: #e0e0e0; --notepad-active-border: #0d6efd; }
+.main-layout.color-white { --notepad-bg: #ffffff; --notepad-text: #212529; --notepad-header-bg: #f5f5f5; --notepad-toolbar-bg: #f5f5f5; --notepad-border: #ccc; --notepad-hover: #e0e0e0; }
+.main-layout.color-lightred { --notepad-bg: #ffebee; --notepad-text: #424242; --notepad-header-bg: #ffcdd2; --notepad-toolbar-bg: #ffcdd2; --notepad-border: #e57373; --notepad-hover: #ef9a9a; }
+.main-layout.color-pink { --notepad-bg: #fce4ec; --notepad-text: #424242; --notepad-header-bg: #f8bbd0; --notepad-toolbar-bg: #f8bbd0; --notepad-border: #f06292; --notepad-hover: #f48fb1; }
+.main-layout.color-yellow { --notepad-bg: #fffde7; --notepad-text: #424242; --notepad-header-bg: #fff9c4; --notepad-toolbar-bg: #fff9c4; --notepad-border: #fff176; --notepad-hover: #fff59d; }
+.main-layout.color-lightblue { --notepad-bg: #e3f2fd; --notepad-text: #424242; --notepad-header-bg: #bbdefb; --notepad-toolbar-bg: #bbdefb; --notepad-border: #90caf9; --notepad-hover: #b3e5fc; }
+.main-layout.color-lightgreen { --notepad-bg: #e8f5e9; --notepad-text: #424242; --notepad-header-bg: #c8e6c9; --notepad-toolbar-bg: #c8e6c9; --notepad-border: #a5d6a7; --notepad-hover: #b2dfdb; }
+.main-layout.color-cream { --notepad-bg: #fdfbeA; --notepad-text: #424242; --notepad-header-bg: #fcf8e3; --notepad-toolbar-bg: #fcf8e3; --notepad-border: #f5e79e; --notepad-hover: #faf2cc; }
+.main-layout.color-gray { --notepad-bg: #eceff1; --notepad-text: #263238; --notepad-header-bg: #cfd8dc; --notepad-toolbar-bg: #cfd8dc; --notepad-border: #b0bec5; --notepad-hover: #c5cae9; }
+
+/* --- 2. GENERAL LAYOUT (Unchanged) --- */
+body { font-family: Arial, sans-serif; width: 450px; height: 400px; margin: 0; display: flex; }
+.main-layout { display: flex; width: 100%; height: 100%; color: var(--notepad-text); }
+#content-area { display: flex; flex-direction: column; flex-grow: 1; background-color: var(--notepad-bg); }
+
+/* --- 3. SIDEBAR STYLES (Unchanged) --- */
+#sidebar { width: 150px; background-color: var(--notepad-bg); border-right: 1px solid var(--notepad-border); display: flex; flex-direction: column; flex-shrink: 0; transition: all 0.2s ease-in-out; }
+.sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 8px; background-color: var(--notepad-header-bg); border-bottom: 1px solid var(--notepad-border); }
+#sidebar-title { font-weight: bold; }
+#toggle-sidebar-btn { border: none; background: var(--notepad-hover); color: var(--notepad-text); border-radius: 4px; cursor: pointer; transition: transform 0.2s ease-in-out; }
+#notepad-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex-grow: 1; }
+#notepad-list li { padding: 10px; cursor: pointer; border-bottom: 1px solid var(--notepad-border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#notepad-list li:hover { filter: brightness(95%); }
+#notepad-list li.active { box-shadow: inset 4px 0 0 0 var(--notepad-active-border); font-weight: bold; background-color: var(--notepad-hover); }
+.sidebar-footer { padding: 8px; background-color: var(--notepad-header-bg); border-top: 1px solid var(--notepad-border); text-align: center;}
+
+/* --- 4. CONTENT AREA & CONTROL GROUP STYLES (UPDATED) --- */
+.content-header { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; background-color: var(--notepad-header-bg); border-bottom: 1px solid var(--notepad-border); }
+#current-notepad-title { margin: 0; font-size: 16px; padding: 10px 0; }
+.control-group { display: inline-flex; /* This makes it shrink-to-fit its content */ border: 1px solid var(--notepad-border); border-radius: 6px; background-color: var(--notepad-toolbar-bg); overflow: hidden; }
+.control-group button, .control-group select { background-color: transparent; border: none; border-radius: 0; margin: 0; height: auto; padding: 6px 12px; color: var(--notepad-text); font-family: var(--font-family); transition: background-color 0.15s ease; cursor: pointer; }
+.control-group > *:not(:last-child) { border-right: 1px solid var(--notepad-border); }
+.control-group button:hover, .control-group select:hover { background-color: var(--notepad-hover); }
+
+/* --- NEW: The container that performs the centering --- */
+.toolbar-container {
+  padding: 8px 0; /* Provides vertical spacing */
+  text-align: center; /* Horizontally centers the inline-flex control group inside it */
 }
 
-.main-layout {
-  display: flex;
-  width: 100%;
-  height: 100%;
-}
+/* --- 5. COLOR PICKER STYLES (Unchanged) --- */
+#color-picker { position: relative; }
+#color-picker-trigger { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--notepad-text); cursor: pointer; background-color: var(--notepad-bg); }
+#color-palette { position: absolute; right: 0; top: 100%; margin-top: 5px; background-color: var(--notepad-header-bg); border: 1px solid var(--notepad-border); border-radius: 5px; padding: 5px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; z-index: 10; }
+#color-palette.hidden { display: none; }
+.color-swatch { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--notepad-border); cursor: pointer; }
+[data-color="white"] { background-color: #ffffff; }
+[data-color="lightred"] { background-color: #ffebee; }
+[data-color="pink"] { background-color: #fce4ec; }
+[data-color="yellow"] { background-color: #fffde7; }
+[data-color="lightblue"] { background-color: #e3f2fd; }
+[data-color="lightgreen"] { background-color: #e8f5e9; }
+[data-color="cream"] { background-color: #fdfbeA; }
+[data-color="gray"] { background-color: #eceff1; }
 
-/* --- Sidebar Styles --- */
-#sidebar {
-  width: 150px;
-  background-color: #f5f5f5;
-  border-right: 1px solid #ccc;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0; /* Prevents the sidebar from shrinking */
-  transition: width 0.2s ease-in-out; /* Smooth collapse animation */
-}
-
-.sidebar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px;
-  border-bottom: 1px solid #ccc;
-}
-
-#sidebar-title {
-  font-weight: bold;
-}
-
-#toggle-sidebar-btn {
-  border: none; background: #eee; border-radius: 4px; cursor: pointer;
-  transition: transform 0.2s ease-in-out;
-}
-
-#notepad-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  overflow-y: auto;
-  flex-grow: 1;
-}
-
-#notepad-list li {
-  padding: 10px;
-  cursor: pointer;
-  border-bottom: 1px solid #eee;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#notepad-list li:hover {
-  background-color: #e0e0e0;
-}
-
-#notepad-list li.active {
-  background-color: #d1e7fd;
-  font-weight: bold;
-}
-
-.sidebar-footer {
-  padding: 8px;
-  border-top: 1px solid #ccc;
-  display: flex;
-}
-
-#add-notepad-btn, #delete-notepad-btn {
-  flex-grow: 1;
-  font-size: 18px; border: 1px solid #ccc; border-radius: 4px;
-}
-#add-notepad-btn { margin-right: 4px; }
-
-/* --- Minimized State --- */
-#sidebar.minimized {
-  width: 38px;
-}
-#sidebar.minimized #sidebar-title,
-#sidebar.minimized #notepad-list,
-#sidebar.minimized .sidebar-footer {
-  display: none;
-}
-#sidebar.minimized #toggle-sidebar-btn {
-  transform: rotate(180deg);
-}
-
-/* --- Content Area Styles --- */
-#content-area {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-}
-
-#current-notepad-title {
-  margin: 0;
-  font-size: 16px;
-  padding: 10px;
-  background-color: #f5f5f5;
-  border-bottom: 1px solid #ccc;
-}
-
-.editing-toolbar {
-  display: flex;
-  padding: 8px;
-  border-bottom: 1px solid #ccc;
-}
-
-/* ... (rest of the toolbar styles remain the same) ... */
-.editing-toolbar button, #font-size-select {
-  height: 30px; border: 1px solid #ccc; border-radius: 4px;
-  margin-right: 4px; font-family: Arial, sans-serif;
-}
-.editing-toolbar button:hover { background-color: #e0e0e0; }
-
-#notes-container {
-  flex-grow: 1;
-  padding: 10px;
-  overflow-y: auto;
-  outline: none;
-}
-#notes-container:empty::before {
-  content: "Your notes will appear here..."; color: #999;
-}
+/* --- Unchanged Styles --- */
+#notes-container { flex-grow: 1; padding: 10px; overflow-y: auto; outline: none; background-color: var(--notepad-bg); }
+#notes-container:empty::before { content: "Your notes will appear here..."; color: #aaa; }
+#font-size-select { -webkit-appearance:none; appearance:none; padding-right:20px; background-image:url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23777777%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat:no-repeat; background-position:right 5px center; background-size:.5em; }
+#sidebar.minimized { width:38px; }
+#sidebar.minimized #sidebar-title, #sidebar.minimized #notepad-list, #sidebar.minimized .sidebar-footer { display:none; }
+#sidebar.minimized #toggle-sidebar-btn { transform:rotate(180deg); }

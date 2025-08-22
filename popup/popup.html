@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8">
   <title>My Notepad</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="main-layout">
-    <!-- The new sidebar -->
+    <!-- Sidebar is unchanged -->
     <div id="sidebar">
       <div class="sidebar-header">
         <span id="sidebar-title">Notepads</span>
@@ -14,25 +15,48 @@
       </div>
       <ul id="notepad-list"></ul>
       <div class="sidebar-footer">
-        <button id="add-notepad-btn" title="Add new notepad">+</button>
-        <button id="delete-notepad-btn" title="Delete current notepad">-</button>
+        <div class="control-group">
+          <button id="add-notepad-btn" title="Add new notepad">Add</button>
+          <button id="delete-notepad-btn" title="Delete current notepad">Delete</button>
+        </div>
       </div>
     </div>
 
-    <!-- The main content area -->
+    <!-- Content Area -->
     <div id="content-area">
-      <h2 id="current-notepad-title"></h2>
-      <div class="editing-toolbar">
-        <select id="font-size-select" title="Font Size">
-          <option value="p">Normal</option>
-          <option value="h3">Medium</option>
-          <option value="h2">Large</option>
-        </select>
-        <button id="bold-btn" title="Bold"><b>B</b></button>
-        <button id="italic-btn" title="Italic"><i>I</i></button>
-        <button id="underline-btn" title="Underline"><u>U</u></button>
-        <button id="list-btn" title="Bullet List">&bull;</button>
+      <div class="content-header">
+        <h2 id="current-notepad-title"></h2>
+        <div id="color-picker">
+          <button id="color-picker-trigger" title="Change Notepad Color"></button>
+          <div id="color-palette" class="hidden">
+            <button class="color-swatch" data-color="white"></button>
+            <button class="color-swatch" data-color="lightred"></button>
+            <button class="color-swatch" data-color="pink"></button>
+            <button class="color-swatch" data-color="yellow"></button>
+            <button class="color-swatch" data-color="lightblue"></button>
+            <button class="color-swatch" data-color="lightgreen"></button>
+            <button class="color-swatch" data-color="cream"></button>
+            <button class="color-swatch" data-color="gray"></button>
+          </div>
+        </div>
       </div>
+
+      <!-- NEW: Wrapper for the toolbar -->
+      <div class="toolbar-container">
+        <div class="editing-toolbar control-group">
+          <select id="font-size-select" title="Font Size">
+            <option value="p">Normal</option>
+            <option value="h3">Medium</option>
+            <option value="h2">Large</option>
+          </select>
+          <button id="bold-btn" title="Bold"><b>B</b></button>
+          <button id="italic-btn" title="Italic"><i>I</i></button>
+          <button id="underline-btn" title="Underline"><u>U</u></button>
+          <button id="strikethrough-btn" title="Strikethrough"><s>S</s></button>
+          <button id="list-btn" title="Bullet List">☰</button>
+        </div>
+      </div>
+
       <div id="notes-container" contenteditable="true"></div>
     </div>
   </div>

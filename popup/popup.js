@@ -31,13 +31,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Core Notepad Functions (Updated for New Rendering) ---
   async function loadNotepads() {
     const result = await chrome.storage.local.get(['notepads', 'activeNotepad']);
-    let rawNotepads = result.notepads || { 'Default': { content: '', color: 'white' } };
+    let rawNotepads = result.notepads || { 'Default': { content: '', color: 'pink' } };
 
     // Data Migration
     currentNotepads = {};
     Object.keys(rawNotepads).forEach(name => {
       if (typeof rawNotepads[name] === 'string') {
-        currentNotepads[name] = { content: rawNotepads[name], color: 'white' };
+        currentNotepads[name] = { content: rawNotepads[name], color: 'pink' };
       } else {
         currentNotepads[name] = rawNotepads[name];
       }

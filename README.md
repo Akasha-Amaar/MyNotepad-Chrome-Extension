@@ -35,7 +35,7 @@ This is the standard method if you have Git installed. It allows you to easily p
 Open your terminal or command prompt.
 Navigate to a folder where you want to save the project (e.g., your Desktop or Documents).
 
-git clone https://github.com/YourUsername/MyNotepad-Chrome-Extension.git
+git clone https://github.com/Akasha-Amaar/MyNotepad-Chrome-Extension.git
 
 This will create a new folder named MyNotepad-Chrome-Extension on your desktop containing all the project files.
 If you don't have Git, this is the simplest way.

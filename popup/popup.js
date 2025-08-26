@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
   addBtn.addEventListener('click', async () => {
     const newName = prompt('Enter a name for the new notepad:');
     if (newName && !currentNotepads[newName]) {
-      currentNotepads[newName] = { content: '', color: 'white' };
+      currentNotepads[newName] = { content: '', color: 'pink' };
       activeNotepad = newName;
       await chrome.storage.local.set({ notepads: currentNotepads, activeNotepad });
       await loadNotepads();

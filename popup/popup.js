@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // --- Element Selections (Unchanged) ---
+  // --- Element Selections (no changes) ---
   const mainLayout = document.querySelector('.main-layout');
   const sidebar = document.getElementById('sidebar');
   const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
@@ -12,11 +12,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const colorPickerTrigger = document.getElementById('color-picker-trigger');
   const colorPalette = document.getElementById('color-palette');
   const colorSwatches = document.querySelectorAll('.color-swatch');
+  const boldBtn = document.getElementById('bold-btn');
+  const italicBtn = document.getElementById('italic-btn');
+  const underlineBtn = document.getElementById('underline-btn');
+  const strikethroughBtn = document.getElementById('strikethrough-btn');
+  const listBtn = document.getElementById('list-btn');
+  const fontSizeSelect = document.getElementById('font-size-select');
+  const downloadPdfBtn = document.getElementById('download-pdf-btn');
 
   let currentNotepads = {};
   let activeNotepad = '';
 
-  // --- NEW: A map of color names to their CSS variable values ---
   const colorMap = {
     white: { bg: '#ffffff', text: '#212529' },
     lightred: { bg: '#ffebee', text: '#424242' },
@@ -28,12 +34,11 @@ document.addEventListener('DOMContentLoaded', () => {
     gray: { bg: '#eceff1', text: '#263238' }
   };
 
-  // --- Core Notepad Functions (Updated for New Rendering) ---
+  // --- Core Notepad Functions (with 'pink' default) ---
   async function loadNotepads() {
     const result = await chrome.storage.local.get(['notepads', 'activeNotepad']);
     let rawNotepads = result.notepads || { 'Default': { content: '', color: 'pink' } };
 
-    // Data Migration
     currentNotepads = {};
     Object.keys(rawNotepads).forEach(name => {
       if (typeof rawNotepads[name] === 'string') {
@@ -48,20 +53,15 @@ document.addEventListener('DOMContentLoaded', () => {
       activeNotepad = Object.keys(currentNotepads)[0];
     }
     
-    // Update Sidebar List with Individual Colors
     notepadList.innerHTML = '';
     Object.keys(currentNotepads).forEach(name => {
       const notepadData = currentNotepads[name];
       const listItem = document.createElement('li');
       listItem.textContent = name;
-      
-      // Set the background and text color for each item individually
-      const colors = colorMap[notepadData.color] || colorMap.white;
+      const colors = colorMap[notepadData.color] || colorMap.pink;
       listItem.style.backgroundColor = colors.bg;
       listItem.style.color = colors.text;
-
       if (name === activeNotepad) { listItem.classList.add('active'); }
-      
       listItem.addEventListener('click', async () => {
         if (activeNotepad === name) return;
         activeNotepad = name;
@@ -71,9 +71,8 @@ document.addEventListener('DOMContentLoaded', () => {
       notepadList.appendChild(listItem);
     });
 
-    // Apply the active notepad's color to the whole layout
     const activeNotepadData = currentNotepads[activeNotepad];
-    mainLayout.className = "main-layout color-" + (activeNotepadData.color || 'white');
+    mainLayout.className = "main-layout color-" + (activeNotepadData.color || 'pink');
     currentNotepadTitle.textContent = activeNotepad;
     notesContainer.innerHTML = activeNotepadData.content || '';
     updateToolbarState();
@@ -132,13 +131,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // --- Download PDF Logic (Updated) ---
+  downloadPdfBtn.addEventListener('click', () => {
+    const noteTitle = activeNotepad || "My Note";
+    const element = notesContainer;
+    
+    const titleElement = document.createElement('h1');
+    titleElement.textContent = noteTitle;
+    
+    const contentForPdf = document.createElement('div');
+    contentForPdf.appendChild(titleElement);
+    contentForPdf.innerHTML += element.innerHTML;
+    
+    const options = {
+      margin:       1,
+      filename:     `${noteTitle}.pdf`,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2, useCORS: true }, // <-- THIS IS THE FIX
+      jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+
+    html2pdf().from(contentForPdf).set(options).save();
+  });
+
   // --- Formatting Logic (Unchanged) ---
-  const boldBtn = document.getElementById('bold-btn');
-  const italicBtn = document.getElementById('italic-btn');
-  const underlineBtn = document.getElementById('underline-btn');
-  const strikethroughBtn = document.getElementById('strikethrough-btn');
-  const listBtn = document.getElementById('list-btn');
-  const fontSizeSelect = document.getElementById('font-size-select');
   function updateToolbarState() {
     const blockType = document.queryCommandValue('formatBlock');
     if (fontSizeSelect.querySelector(`option[value="${blockType}"]`)) { fontSizeSelect.value = blockType; } 
@@ -160,7 +176,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   notesContainer.addEventListener('keyup', updateToolbarState);
   notesContainer.addEventListener('click', updateToolbarState);
-
 
   // --- Initial Load ---
   async function initialize() {

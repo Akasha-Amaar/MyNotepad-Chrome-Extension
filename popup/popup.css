@@ -61,3 +61,8 @@ body { font-family: Arial, sans-serif; width: 450px; height: 400px; margin: 0; d
 #sidebar.minimized { width:38px; }
 #sidebar.minimized #sidebar-title, #sidebar.minimized #notepad-list, #sidebar.minimized .sidebar-footer { display:none; }
 #sidebar.minimized #toggle-sidebar-btn { transform:rotate(180deg); }
+
+#content-area { min-width: 0; }
+[data-note-math] { overflow-wrap: anywhere; }
+[data-note-math][data-display="block"] { display: block; text-align: center; margin: .5em 0; }
+[data-note-math] > svg { max-width: 100%; }

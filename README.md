@@ -18,6 +18,12 @@ All data is stored privately and securely in your browser’s local storage, acc
 - **Highlight to Save** → Highlight any text on a webpage, and a small icon will appear. One click sends the selected text directly to your active notepad.  
 - **Right-Click to Save** → Right-click on any image and select **“Save Image to MyNotepad”** from the context menu to add it instantly.  
 
+### Mathematical equations
+
+Highlight prose and equations together and click the floating icon. The Notepad keeps inline equations in the sentence and displays standalone equations on their own line. Selecting part of a formula captures the complete formula. Double-click an equation in the editor to edit its LaTeX or MathML source.
+
+Capture recognizes KaTeX, MathJax, presentation MathML, and equation source attributes such as `data-math-source` and `data-math`. The popup renders formulas offline with the bundled MathJax 3.2.2 library. PDF export preserves their appearance. Unsupported TeX remains visible as source. For recognized equations without recoverable source, capture uses an accessible label or visible text when available.
+
 ### 🎨 Complete Visual Customization
 - **Per-Notepad Coloring** → Assign one of 8 distinct color themes (Light Red, Pink, Blue, Gray, etc.) to each notepad.  
 - **Synced UI** → The entire interface (sidebar + editor) dynamically adapts to the selected notepad’s theme.  

@@ -1,13 +1,5 @@
 let notepadIcon = null;
 
-// This function is the only one that should interact with the page's DOM
-// to create elements. This is why it must be in the content script.
-function escapeHTML(str) {
-    const div = document.createElement('div');
-    div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
-}
-
 // Function to safely remove the icon from the page.
 function removeIcon() {
   if (notepadIcon) {
@@ -28,12 +20,12 @@ document.addEventListener('mouseup', (event) => {
     const selection = window.getSelection();
     if (!selection) return;
 
-    const selectedText = selection.toString().trim();
+    const parts = captureSelection(selection);
     
     // Always remove a previous icon before deciding to show a new one.
     removeIcon();
 
-    if (selectedText.length > 0) {
+    if (parts.length > 0) {
       // Create the icon image element.
       notepadIcon = document.createElement('img');
       // Set the correct path to the icon inside our 'icons' folder.
@@ -61,13 +53,7 @@ document.addEventListener('mouseup', (event) => {
         // Stop the click from bubbling up to the 'mouseup' listener.
         clickEvent.stopPropagation();
         
-        // 1. Escape the text to make it safe.
-        const safeText = escapeHTML(selectedText);
-        
-        // 2. Send the safe text to the background script to be saved.
-        chrome.runtime.sendMessage({ action: 'saveNote', text: safeText });
-
-        // 3. Clean up the icon.
+        chrome.runtime.sendMessage({ action: 'saveNote', parts });
         removeIcon();
       });
     }

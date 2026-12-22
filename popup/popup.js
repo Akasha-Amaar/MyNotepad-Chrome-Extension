@@ -75,12 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
     mainLayout.className = "main-layout color-" + (activeNotepadData.color || 'pink');
     currentNotepadTitle.textContent = activeNotepad;
     notesContainer.innerHTML = activeNotepadData.content || '';
+    noteMath.renderAll(notesContainer);
     updateToolbarState();
   }
 
   async function saveActiveNotepadContent() {
     if (!activeNotepad || !currentNotepads[activeNotepad]) return;
-    currentNotepads[activeNotepad].content = notesContainer.innerHTML;
+    currentNotepads[activeNotepad].content = noteMath.serialize(notesContainer);
     await chrome.storage.local.set({ notepads: currentNotepads });
   }
 
@@ -108,6 +109,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   notesContainer.addEventListener('input', saveActiveNotepadContent);
+  notesContainer.addEventListener('dblclick', event => {
+    if (noteMath.edit(event)) saveActiveNotepadContent();
+  });
   toggleSidebarBtn.addEventListener('click', () => sidebar.classList.toggle('minimized'));
 
   colorPickerTrigger.addEventListener('click', (e) => {
@@ -141,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const contentForPdf = document.createElement('div');
     contentForPdf.appendChild(titleElement);
-    contentForPdf.innerHTML += element.innerHTML;
+    contentForPdf.append(...element.cloneNode(true).childNodes);
     
     const options = {
       margin:       1,
@@ -179,6 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- Initial Load ---
   async function initialize() {
+    await MathJax.startup.promise;
     await loadNotepads();
   }
 
